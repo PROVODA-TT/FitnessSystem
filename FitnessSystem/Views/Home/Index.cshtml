@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Система управления фитнес-клубом</h1>
+    <p class="lead">Планирование индивидуальных и групповых фитнес-занятий</p>
+    <hr />
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Расписание</h5>
+                    <p class="card-text">Просмотр и управление расписанием тренировок</p>
+                    <a asp-controller="TrainingSessions" asp-action="Index" class="btn btn-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Клиенты</h5>
+                    <p class="card-text">Управление клиентами фитнес-клуба</p>
+                    <a asp-controller="Clients" asp-action="Index" class="btn btn-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Тренеры</h5>
+                    <p class="card-text">Управление тренерами</p>
+                    <a asp-controller="Trainers" asp-action="Index" class="btn btn-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
