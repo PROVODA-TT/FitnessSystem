@@ -1,0 +1,27 @@
+@using FitnessSystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+ var currentUser = await UserManager.GetUserAsync(User);
+ var accountLabel = string.Empty;
+ var accountName = currentUser?.FullName ?? string.Empty;
+
+ if (User.IsInRole(Roles.Admin))
+ {
+ accountLabel = "Админ";
+ accountName = "Админ";
+ }
+ else if (User.IsInRole(Roles.Trainer))
+ {
+ accountLabel = "Тренер";
+ }
+ else if (User.IsInRole(Roles.Client))
+ {
+ accountLabel = "Клиент";
+ }
+
+ <span class="text-muted small">@accountLabel: @accountName</span>
+}

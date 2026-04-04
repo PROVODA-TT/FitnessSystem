@@ -2,12 +2,15 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using FitnessSystem.Application.DTOs;
 using FitnessSystem.Application.Services;
+using FitnessSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FitnessSystem.Controllers;
 
 /// <summary>
 /// Контроллер для работы с записями на тренировки
 /// </summary>
+[Authorize(Roles = Roles.Admin)]
 public class EnrollmentsController : Controller
 {
     private readonly IEnrollmentService _enrollmentService;

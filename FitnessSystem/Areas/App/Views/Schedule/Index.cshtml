@@ -1,0 +1,49 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.TrainingSessionDto>
+
+@{
+    ViewData["Title"] = "Расписание";
+    Layout = "~/Areas/App/Views/Shared/_Layout.cshtml";
+    var selectedDate = ViewBag.SelectedDate as DateTime?;
+}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h4 m-0">Расписание</h1>
+
+    <form method="get" class="d-flex align-items-center gap-2">
+        <input class="form-control form-control-sm" type="date" name="date"
+               value="@(selectedDate.HasValue ? selectedDate.Value.ToString("yyyy-MM-dd") : "")" />
+        <button class="btn btn-sm btn-outline-primary" type="submit">Показать</button>
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Сбросить</a>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-muted">Нет тренировок для отображения.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var s in Model)
+        {
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <div class="fw-semibold">@s.TrainingTypeName</div>
+                        <div class="text-muted small">
+                            @s.Date.ToString("dd.MM.yyyy") @s.Time.ToString("hh\\:mm")
+                            · @s.TrainerName
+                            · @s.CurrentParticipants/@s.MaxParticipants
+                        </div>
+                    </div>
+                    <form asp-area="app" asp-controller="Bookings" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="trainingSessionId" value="@s.Id" />
+                        <button type="submit" class="btn btn-primary btn-sm">Записаться</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+

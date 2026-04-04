@@ -13,16 +13,21 @@
   </ItemGroup>
   
   <ItemGroup>
-    <Compile Remove="FitnessSystem.Infrastructure\obj\**" />
-    <Compile Remove="FitnessSystem.Application\obj\**" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <None Include="FitnessSystem.Infrastructure\obj\**" />
-    <None Include="FitnessSystem.Application\obj\**" />
+    <Compile Remove="FitnessSystem.Infrastructure\**\*.cs" />
+    <Compile Remove="FitnessSystem.Application\**\*.cs" />
+
+    <EmbeddedResource Remove="FitnessSystem.Infrastructure\**\*" />
+    <EmbeddedResource Remove="FitnessSystem.Application\**\*" />
+
+    <Content Remove="FitnessSystem.Infrastructure\**\*" />
+    <Content Remove="FitnessSystem.Application\**\*" />
+
+    <None Remove="FitnessSystem.Infrastructure\**\*" />
+    <None Remove="FitnessSystem.Application\**\*" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation.AspNetCore" Version="11.3.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.1">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -32,6 +37,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.4" />
   </ItemGroup>
 
 </Project>

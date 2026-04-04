@@ -1,0 +1,50 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.EnrollmentDto>
+
+@{
+    ViewData["Title"] = "Мои записи";
+}
+
+<h1>Мои записи на тренировки</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">У вас пока нет записей на тренировки.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Тренировка</th>
+                <th>Дата</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.TrainingSessionInfo</td>
+                    <td>@item.TrainingSessionDate.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (item.TrainingSessionDate >= DateTime.Today)
+                        {
+                            <form asp-action="Cancel" asp-controller="Schedule" asp-route-id="@item.TrainingSessionId" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Отменить запись?')">Отменить</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

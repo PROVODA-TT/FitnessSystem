@@ -1,6 +1,8 @@
 using FitnessSystem.Application.DTOs;
 using FitnessSystem.Infrastructure.Data;
 using FitnessSystem.Infrastructure.Entities;
+using FitnessSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace FitnessSystem.Application.Services;
@@ -11,10 +13,12 @@ namespace FitnessSystem.Application.Services;
 public class TrainerService : ITrainerService
 {
     private readonly FitnessDbContext _context;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public TrainerService(FitnessDbContext context)
+    public TrainerService(FitnessDbContext context, UserManager<ApplicationUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
 
     public async Task<IEnumerable<TrainerDto>> GetAllTrainersAsync()
@@ -26,7 +30,7 @@ public class TrainerService : ITrainerService
                 Id = t.Id,
                 UserId = t.UserId,
                 FullName = t.User.FullName,
-                Email = t.User.Email,
+                Email = t.User.Email ?? string.Empty,
                 Specialization = t.Specialization
             })
             .ToListAsync();
@@ -46,18 +50,18 @@ public class TrainerService : ITrainerService
             Id = trainer.Id,
             UserId = trainer.UserId,
             FullName = trainer.User.FullName,
-            Email = trainer.User.Email,
+            Email = trainer.User.Email ?? string.Empty,
             Specialization = trainer.Specialization
         };
     }
 
     public async Task<TrainerDto> CreateTrainerAsync(CreateTrainerDto dto)
     {
-        var user = new User
+        var user = new ApplicationUser
         {
             FullName = dto.FullName,
             Email = dto.Email,
-            Role = "Trainer"
+            UserName = dto.Email
         };
 
         var trainer = new Trainer
@@ -65,6 +69,17 @@ public class TrainerService : ITrainerService
             User = user,
             Specialization = dto.Specialization
         };
+
+        var password = string.IsNullOrWhiteSpace(dto.Password) ? "ChangeMe123!" : dto.Password;
+
+        var createResult = await _userManager.CreateAsync(user, password);
+        if (!createResult.Succeeded)
+        {
+            var details = string.Join("; ", createResult.Errors.Select(e => $"{e.Code}: {e.Description}"));
+            throw new InvalidOperationException($"Failed to create user. {details}");
+        }
+
+        await _userManager.AddToRoleAsync(user, Roles.Trainer);
 
         _context.Trainers.Add(trainer);
         await _context.SaveChangesAsync();
@@ -74,7 +89,7 @@ public class TrainerService : ITrainerService
             Id = trainer.Id,
             UserId = trainer.UserId,
             FullName = user.FullName,
-            Email = user.Email,
+            Email = user.Email ?? string.Empty,
             Specialization = trainer.Specialization
         };
     }
@@ -90,7 +105,12 @@ public class TrainerService : ITrainerService
 
         trainer.User.FullName = dto.FullName;
         trainer.User.Email = dto.Email;
+        trainer.User.UserName = dto.Email;
         trainer.Specialization = dto.Specialization;
+
+        var updateResult = await _userManager.UpdateAsync(trainer.User);
+        if (!updateResult.Succeeded)
+            return false;
 
         await _context.SaveChangesAsync();
         return true;
@@ -105,9 +125,8 @@ public class TrainerService : ITrainerService
         if (trainer == null)
             return false;
 
-        _context.Users.Remove(trainer.User);
-        await _context.SaveChangesAsync();
-        return true;
+        var deleteResult = await _userManager.DeleteAsync(trainer.User);
+        return deleteResult.Succeeded;
     }
 }
 

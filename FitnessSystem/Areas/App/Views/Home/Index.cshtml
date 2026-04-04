@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Личный кабинет";
+    Layout = "~/Areas/App/Views/Shared/_Layout.cshtml";
+}
+
+<div class="py-4">
+    <h1 class="mb-2">Личный кабинет</h1>
+    <p class="text-muted mb-4">Добро пожаловать! Здесь вы можете управлять профилем и записями.</p>
+
+    <div class="list-group">
+        <a class="list-group-item list-group-item-action" asp-controller="Profile" asp-action="Index">Профиль</a>
+        <a class="list-group-item list-group-item-action" asp-controller="Schedule" asp-action="Index">Расписание</a>
+        <a class="list-group-item list-group-item-action" asp-controller="Bookings" asp-action="Index">Мои записи</a>
+    </div>
+</div>
+

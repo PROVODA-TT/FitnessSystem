@@ -1,0 +1,40 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.EnrollmentDto>
+
+@{
+    ViewData["Title"] = "Мои записи";
+    Layout = "~/Areas/App/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+    <h1 class="h4 m-0">Мои записи</h1>
+    <a class="btn btn-sm btn-outline-primary" asp-area="app" asp-controller="Schedule" asp-action="Index">Открыть расписание</a>
+</div>
+
+@if (TempData["Error"] is string err && !string.IsNullOrWhiteSpace(err))
+{
+    <div class="alert alert-danger">@err</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="text-muted">Пока нет записей.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var e in Model)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                <div>
+                    <div class="fw-semibold">@e.TrainingSessionInfo</div>
+                </div>
+                <form asp-action="Delete" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@e.Id" />
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Отменить</button>
+                </form>
+            </div>
+        }
+    </div>
+}
+

@@ -1,0 +1,40 @@
+@using FitnessSystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FitnessSystem</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+<header class="border-bottom bg-white">
+    <nav class="navbar navbar-expand navbar-light">
+        <div class="container">
+            <a class="navbar-brand" asp-area="client" asp-controller="Home" asp-action="Index">Личный кабинет клиента</a>
+            <div class="ms-auto d-flex gap-2 align-items-center">
+                <span class="text-muted small">@UserManager.GetUserName(User)</span>
+                <a class="btn btn-outline-primary btn-sm" asp-area="client" asp-controller="Schedule" asp-action="Index">Расписание</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="client" asp-controller="MyEnrollments" asp-action="Index">Мои записи</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="client" asp-controller="Subscriptions" asp-action="Index">Абонементы</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container py-3">
+    @RenderBody()
+</main>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

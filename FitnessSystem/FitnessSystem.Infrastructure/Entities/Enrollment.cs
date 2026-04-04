@@ -16,7 +16,7 @@ public class Enrollment
     /// Связь с тренировочным занятием
     /// </summary>
     public int TrainingSessionId { get; set; }
-    
+
     // Навигационные свойства
     public Client Client { get; set; } = null!;
     public TrainingSession TrainingSession { get; set; } = null!;

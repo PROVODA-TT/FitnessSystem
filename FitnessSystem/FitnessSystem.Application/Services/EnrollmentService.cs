@@ -30,7 +30,8 @@ public class EnrollmentService : IEnrollmentService
                 ClientId = e.ClientId,
                 ClientName = e.Client.User.FullName,
                 TrainingSessionId = e.TrainingSessionId,
-                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}"
+                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}",
+                TrainingSessionDate = e.TrainingSession.Date
             })
             .ToListAsync();
     }
@@ -49,7 +50,8 @@ public class EnrollmentService : IEnrollmentService
                 ClientId = e.ClientId,
                 ClientName = e.Client.User.FullName,
                 TrainingSessionId = e.TrainingSessionId,
-                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}"
+                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}",
+                TrainingSessionDate = e.TrainingSession.Date
             })
             .ToListAsync();
     }
@@ -68,7 +70,8 @@ public class EnrollmentService : IEnrollmentService
                 ClientId = e.ClientId,
                 ClientName = e.Client.User.FullName,
                 TrainingSessionId = e.TrainingSessionId,
-                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}"
+                TrainingSessionInfo = $"{e.TrainingSession.TrainingType.Name} - {e.TrainingSession.Date:dd.MM.yyyy} {e.TrainingSession.Time:hh\\:mm}",
+                TrainingSessionDate = e.TrainingSession.Date
             })
             .ToListAsync();
     }
@@ -91,39 +94,57 @@ public class EnrollmentService : IEnrollmentService
             ClientId = enrollment.ClientId,
             ClientName = enrollment.Client.User.FullName,
             TrainingSessionId = enrollment.TrainingSessionId,
-            TrainingSessionInfo = $"{enrollment.TrainingSession.TrainingType.Name} - {enrollment.TrainingSession.Date:dd.MM.yyyy} {enrollment.TrainingSession.Time:hh\\:mm}"
+            TrainingSessionInfo = $"{enrollment.TrainingSession.TrainingType.Name} - {enrollment.TrainingSession.Date:dd.MM.yyyy} {enrollment.TrainingSession.Time:hh\\:mm}",
+            TrainingSessionDate = enrollment.TrainingSession.Date
         };
     }
 
     public async Task<EnrollmentDto> CreateEnrollmentAsync(CreateEnrollmentDto dto)
     {
+        return await EnrollClientAsync(dto.ClientId, dto.TrainingSessionId);
+    }
+
+public async Task<EnrollmentDto> EnrollClientAsync(int clientId, int trainingSessionId)
+    {
         // Проверка существования клиента и тренировки
-        var client = await _context.Clients.FindAsync(dto.ClientId);
+        var client = await _context.Clients.FindAsync(clientId);
         if (client == null)
-            throw new ArgumentException("Client not found", nameof(dto.ClientId));
+            throw new ArgumentException("Client not found", nameof(clientId));
 
         var trainingSession = await _context.TrainingSessions
             .Include(ts => ts.Enrollments)
-            .FirstOrDefaultAsync(ts => ts.Id == dto.TrainingSessionId);
+            .Include(ts => ts.TrainingType)
+            .FirstOrDefaultAsync(ts => ts.Id == trainingSessionId);
 
         if (trainingSession == null)
-            throw new ArgumentException("Training session not found", nameof(dto.TrainingSessionId));
+            throw new ArgumentException("Training session not found", nameof(trainingSessionId));
 
         // Проверка на дублирование записи
         var existingEnrollment = await _context.Enrollments
-            .FirstOrDefaultAsync(e => e.ClientId == dto.ClientId && e.TrainingSessionId == dto.TrainingSessionId);
+            .FirstOrDefaultAsync(e => e.ClientId == clientId && e.TrainingSessionId == trainingSessionId);
 
         if (existingEnrollment != null)
-            throw new InvalidOperationException("Client is already enrolled in this training session");
+            throw new InvalidOperationException("Вы уже записаны на эту тренировку.");
 
         // Проверка ограничения по количеству участников
-        if (trainingSession.IsGroup && trainingSession.Enrollments.Count >= trainingSession.MaxParticipants)
-            throw new InvalidOperationException("Training session is full");
+        var activeCount = trainingSession.Enrollments.Count;
+        if (activeCount >= trainingSession.MaxParticipants)
+            throw new InvalidOperationException("Нет свободных мест.");
+
+        // Проверка и списание посещения с абонемента
+        var subscription = await GetActiveSubscriptionForSessionAsync(clientId, trainingSession.IsGroup);
+        if (subscription != null)
+        {
+            if (subscription.RemainingVisits <= 0)
+                throw new InvalidOperationException("У вас недостаточно посещений на абонементе.");
+
+            subscription.RemainingVisits--;
+        }
 
         var enrollment = new Enrollment
         {
-            ClientId = dto.ClientId,
-            TrainingSessionId = dto.TrainingSessionId
+            ClientId = clientId,
+            TrainingSessionId = trainingSessionId
         };
 
         _context.Enrollments.Add(enrollment);
@@ -143,12 +164,60 @@ public class EnrollmentService : IEnrollmentService
         await _context.SaveChangesAsync();
         return true;
     }
+
+public async Task<bool> CancelEnrollmentAsync(int id, TimeSpan? minTimeBeforeStart = null)
+    {
+        var enrollment = await _context.Enrollments
+            .Include(e => e.TrainingSession)
+            .Include(e => e.Client)
+            .ThenInclude(c => c.Subscriptions)
+            .FirstOrDefaultAsync(e => e.Id == id);
+
+        if (enrollment == null)
+            return false;
+
+        // Возвращаем посещение на абонемент
+        var subscription = await GetActiveSubscriptionForSessionAsync(
+            enrollment.ClientId, 
+            enrollment.TrainingSession.IsGroup);
+        
+        if (subscription != null)
+        {
+            subscription.RemainingVisits++;
+        }
+
+        _context.Enrollments.Remove(enrollment);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> CancelEnrollmentByClientAndSessionAsync(int clientId, int trainingSessionId, TimeSpan? minTimeBeforeStart = null)
+    {
+        var enrollment = await _context.Enrollments
+            .FirstOrDefaultAsync(e => e.ClientId == clientId && e.TrainingSessionId == trainingSessionId);
+
+        if (enrollment == null)
+            return false;
+
+        return await CancelEnrollmentAsync(enrollment.Id, minTimeBeforeStart);
+    }
+
+    /// <summary>
+    /// Получить активный абонемент клиента для записи на тренировку
+    /// </summary>
+    private async Task<Subscription?> GetActiveSubscriptionForSessionAsync(int clientId, bool isGroupSession)
+    {
+        var today = DateTime.Today;
+        
+        return await _context.Subscriptions
+            .Include(s => s.Plan)
+            .Where(s => s.ClientId == clientId)
+            .Where(s => s.IsActive)
+            .Where(s => s.EndDate >= today)
+            .Where(s => s.RemainingVisits > 0)
+            .Where(s => isGroupSession ? s.Plan.AllowGroupTrainings : s.Plan.AllowIndividualTrainings)
+            .OrderBy(s => s.EndDate) // Сначала используем те, что скоро истекают
+            .FirstOrDefaultAsync();
+    }
 }
-
-
-
-
-
-
-
 

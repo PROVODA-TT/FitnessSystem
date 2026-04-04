@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -10,34 +10,89 @@
     <link rel="stylesheet" href="~/FitnessSystem.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
+ @using FitnessSystem.Infrastructure.Identity
+ @using Microsoft.AspNetCore.Identity
+ @inject SignInManager<ApplicationUser> SignInManager
+ @{
+ var homeArea = "";
+
+ if (User.IsInRole(Roles.Admin))
+ homeArea = "admin";
+ else if (User.IsInRole(Roles.Trainer))
+ homeArea = "trainer";
+ else if (User.IsInRole(Roles.Client))
+ homeArea = "app";
+ }
+ <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">FitnessSystem</a>
+                <a class="navbar-brand" asp-area="@homeArea" asp-controller="Home" asp-action="Index">FitnessSystem</a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Главная</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="TrainingSessions" asp-action="Index">Расписание</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Clients" asp-action="Index">Клиенты</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Trainers" asp-action="Index">Тренеры</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="TrainingTypes" asp-action="Index">Типы тренировок</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Enrollments" asp-action="Index">Записи</a>
-                        </li>
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            @if (User.IsInRole(Roles.Admin))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="admin" asp-controller="Home" asp-action="Index">Админ-панель</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="admin" asp-controller="TrainingSessions" asp-action="Index">Расписание</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="admin" asp-controller="Clients" asp-action="Index">Клиенты</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="admin" asp-controller="Trainers" asp-action="Index">Тренеры</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="@homeArea" asp-controller="Home" asp-action="Index">Мой кабинет</a>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Главная</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" href="#pricing">Тарифы</a>
+                            </li>
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+ {
+ <li class="nav-item d-flex align-items-center me-2">
+ <partial name="_CurrentAccountInfo" />
+ </li>
+ <li class="nav-item">
+ <a class="nav-link text-dark" asp-area="@homeArea" asp-controller="Home" asp-action="Index">Кабинет</a>
+ </li>
+ <li class="nav-item">
+ <form action="/account/logout" method="post" class="d-inline">
+ @Html.AntiForgeryToken()
+ <button type="submit" class="btn btn-link nav-link text-dark">Выйти</button>
+ </form>
+ </li>
+ }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Login">Вход</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Регистрация</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -49,9 +104,16 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="border-top footer py-4 bg-dark text-white">
         <div class="container">
-            &copy; 2025 - FitnessSystem - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row">
+                <div class="col-md-6">
+                    <span class="text-white-50">&copy; 2025 FitnessSystem. Все права защищены.</span>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-white-50 text-decoration-none">Политика конфиденциальности</a>
+                </div>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

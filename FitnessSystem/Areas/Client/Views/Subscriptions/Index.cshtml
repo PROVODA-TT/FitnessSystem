@@ -1,0 +1,63 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.SubscriptionDto>
+
+@{
+    ViewData["Title"] = "Мои абонементы";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Мои абонементы</h1>
+    <a asp-action="Buy" class="btn btn-success">Купить абонемент</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        У вас пока нет активных абонементов. Обратитесь к администратору для покупки абонемента.
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-6 mb-3">
+                <div class="card @(item.IsActive ? "border-success" : "border-secondary")">
+                    <div class="card-header">
+                        <h5 class="mb-0">@item.PlanName</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            <strong>Период действия:</strong> 
+                            @item.StartDate.ToString("dd.MM.yyyy") - @item.EndDate.ToString("dd.MM.yyyy")
+                        </p>
+                        <p class="card-text">
+                            <strong>Осталось посещений:</strong> 
+                            <span class="badge @(item.RemainingVisits > 0 ? "bg-primary" : "bg-secondary")">
+                                @item.RemainingVisits
+                            </span>
+                        </p>
+                        <p class="card-text">
+                            <strong>Статус:</strong>
+                            @if (item.IsActive && item.EndDate >= DateTime.Today && item.RemainingVisits > 0)
+                            {
+                                <span class="badge bg-success">Активен</span>
+                            }
+                            else if (item.EndDate < DateTime.Today)
+                            {
+                                <span class="badge bg-secondary">Истёк</span>
+                            }
+                            else if (item.RemainingVisits == 0)
+                            {
+                                <span class="badge bg-warning text-dark">Использован</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Неактивен</span>
+                            }
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

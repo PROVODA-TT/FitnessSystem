@@ -1,0 +1,42 @@
+@using FitnessSystem.Infrastructure.Identity
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FitnessSystem Admin</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+<header class="border-bottom bg-white">
+    <nav class="navbar navbar-expand navbar-light">
+        <div class="container">
+            <a class="navbar-brand" asp-area="admin" asp-controller="TrainingSessions" asp-action="Index">Панель управления</a>
+            <div class="ms-auto d-flex gap-2 align-items-center">
+                <span class="text-muted small">Админ: @UserManager.GetUserName(User)</span>
+                <a class="btn btn-outline-primary btn-sm" asp-area="admin" asp-controller="TrainingSessions" asp-action="Index">Расписание</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="admin" asp-controller="Clients" asp-action="Index">Клиенты</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="admin" asp-controller="Trainers" asp-action="Index">Тренеры</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="admin" asp-controller="TrainingTypes" asp-action="Index">Типы тренировок</a>
+                <a class="btn btn-outline-primary btn-sm" asp-area="admin" asp-controller="Enrollments" asp-action="Index">Записи</a>
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<main class="container py-3">
+    @RenderBody()
+</main>
+
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

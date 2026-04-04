@@ -10,6 +10,7 @@ public class EnrollmentDto
     public string ClientName { get; set; } = string.Empty;
     public int TrainingSessionId { get; set; }
     public string TrainingSessionInfo { get; set; } = string.Empty;
+    public DateTime TrainingSessionDate { get; set; }
 }
 
 /// <summary>
@@ -20,11 +21,6 @@ public class CreateEnrollmentDto
     public int ClientId { get; set; }
     public int TrainingSessionId { get; set; }
 }
-
-
-
-
-
 
 
 

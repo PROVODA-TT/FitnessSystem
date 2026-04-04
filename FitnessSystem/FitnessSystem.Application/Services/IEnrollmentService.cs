@@ -12,7 +12,10 @@ public interface IEnrollmentService
     Task<IEnumerable<EnrollmentDto>> GetEnrollmentsByTrainingSessionIdAsync(int trainingSessionId);
     Task<EnrollmentDto?> GetEnrollmentByIdAsync(int id);
     Task<EnrollmentDto> CreateEnrollmentAsync(CreateEnrollmentDto dto);
+    Task<EnrollmentDto> EnrollClientAsync(int clientId, int trainingSessionId);
     Task<bool> DeleteEnrollmentAsync(int id);
+    Task<bool> CancelEnrollmentAsync(int id, TimeSpan? minTimeBeforeStart = null);
+    Task<bool> CancelEnrollmentByClientAndSessionAsync(int clientId, int trainingSessionId, TimeSpan? minTimeBeforeStart = null);
 }
 
 

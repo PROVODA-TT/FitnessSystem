@@ -1,0 +1,56 @@
+@model IEnumerable<FitnessSystem.Application.DTOs.TrainingSessionDto>
+
+@{
+    ViewData["Title"] = "Расписание тренировок";
+}
+
+<h1>Расписание тренировок</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Время</th>
+            <th>Тип тренировки</th>
+            <th>Тренер</th>
+            <th>Тип</th>
+            <th>Мест</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Date.ToString("dd.MM.yyyy")</td>
+                <td>@item.Time.ToString(@"hh\:mm")</td>
+                <td>@item.TrainingTypeName</td>
+                <td>@item.TrainerName</td>
+                <td>@(item.IsGroup ? "Групповая" : "Индивидуальная")</td>
+                <td>@item.CurrentParticipants / @item.MaxParticipants</td>
+                <td>
+                    @if (item.CurrentParticipants < item.MaxParticipants)
+                    {
+                        <form asp-action="Enroll" asp-route-id="@item.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-success btn-sm">Записаться</button>
+                        </form>
+                        <small class="text-muted d-block">Оплата на месте или по абонементу</small>
+                    }
+                    else
+                    {
+                        <span class="text-muted">Нет мест</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

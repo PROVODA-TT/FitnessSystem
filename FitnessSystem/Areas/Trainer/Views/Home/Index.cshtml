@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Кабинет тренера";
+    Layout = "~/Areas/Trainer/Views/Shared/_Layout.cshtml";
+}
+
+<div class="py-4">
+    <h1 class="mb-2">Кабинет тренера</h1>
+    <p class="text-muted mb-4">Доступ к своему расписанию и списку клиентов.</p>
+
+    <div class="list-group">
+        <a class="list-group-item list-group-item-action" asp-area="trainer" asp-controller="Schedule" asp-action="Index">Моё расписание</a>
+        <a class="list-group-item list-group-item-action" asp-area="trainer" asp-controller="Clients" asp-action="Index">Мои клиенты</a>
+    </div>
+</div>
+

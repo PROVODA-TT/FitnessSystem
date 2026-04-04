@@ -1,36 +1,36 @@
 using Microsoft.EntityFrameworkCore;
 using FitnessSystem.Infrastructure.Entities;
+using FitnessSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace FitnessSystem.Infrastructure.Data;
 
 /// <summary>
 /// Контекст базы данных для фитнес-системы
 /// </summary>
-public class FitnessDbContext : DbContext
+public class FitnessDbContext : IdentityDbContext<ApplicationUser, IdentityRole<int>, int>
 {
     public FitnessDbContext(DbContextOptions<FitnessDbContext> options) : base(options)
     {
     }
 
     // DbSets для всех сущностей
-    public DbSet<User> Users { get; set; }
     public DbSet<Trainer> Trainers { get; set; }
     public DbSet<Client> Clients { get; set; }
     public DbSet<TrainingType> TrainingTypes { get; set; }
     public DbSet<TrainingSession> TrainingSessions { get; set; }
     public DbSet<Enrollment> Enrollments { get; set; }
+    public DbSet<SubscriptionPlan> SubscriptionPlans { get; set; }
+    public DbSet<Subscription> Subscriptions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        // Настройка сущности User
-        modelBuilder.Entity<User>(entity =>
+        modelBuilder.Entity<ApplicationUser>(entity =>
         {
-            entity.HasKey(e => e.Id);
             entity.Property(e => e.FullName).IsRequired().HasMaxLength(200);
-            entity.Property(e => e.Email).IsRequired().HasMaxLength(200);
-            entity.Property(e => e.Role).IsRequired().HasMaxLength(50);
         });
 
         // Настройка сущности Trainer
@@ -106,10 +106,38 @@ public class FitnessDbContext : DbContext
                 .WithMany(ts => ts.Enrollments)
                 .HasForeignKey(e => e.TrainingSessionId)
                 .OnDelete(DeleteBehavior.Cascade);
-            
+
             // Уникальный индекс для предотвращения дублирования записей
             entity.HasIndex(e => new { e.ClientId, e.TrainingSessionId })
                 .IsUnique();
         });
+
+        // Настройка сущности SubscriptionPlan
+        modelBuilder.Entity<SubscriptionPlan>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Description).HasMaxLength(1000);
+            entity.Property(e => e.IncludedVisits).IsRequired();
+            entity.Property(e => e.DurationDays).IsRequired();
+            entity.Property(e => e.Price).HasColumnType("decimal(18,2)");
+        });
+
+        // Настройка сущности Subscription
+        modelBuilder.Entity<Subscription>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Client)
+                .WithMany(c => c.Subscriptions)
+                .HasForeignKey(e => e.ClientId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Plan)
+                .WithMany(p => p.Subscriptions)
+                .HasForeignKey(e => e.SubscriptionPlanId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
     }
 }
+

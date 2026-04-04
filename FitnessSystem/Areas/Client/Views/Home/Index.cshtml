@@ -1,0 +1,39 @@
+@{
+    ViewData["Title"] = "Личный кабинет клиента";
+}
+
+<div class="text-center mb-4">
+    <h1>Добро пожаловать!</h1>
+    <p class="lead">Ваш личный кабинет для записи на тренировки</p>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">📅 Расписание тренировок</h5>
+                <p class="card-text">Просмотрите доступные тренировки и запишитесь на удобное время.</p>
+                <a asp-action="Index" asp-controller="Schedule" class="btn btn-primary">Смотреть расписание</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">📋 Мои записи</h5>
+                <p class="card-text">Просмотрите ваши записи на тренировки и отмените при необходимости.</p>
+                <a asp-action="Index" asp-controller="MyEnrollments" class="btn btn-primary">Мои записи</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title">💳 Абонементы</h5>
+                <p class="card-text">Приобретите абонемент и экономьте на тренировках!</p>
+                <a asp-action="Buy" asp-controller="Subscriptions" class="btn btn-success">Купить абонемент</a>
+                <a asp-action="Index" asp-controller="Subscriptions" class="btn btn-outline-secondary btn-sm mt-2">Мои абонементы</a>
+            </div>
+        </div>
+    </div>
+</div>

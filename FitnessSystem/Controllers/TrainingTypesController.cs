@@ -1,12 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using FitnessSystem.Application.DTOs;
 using FitnessSystem.Application.Services;
+using FitnessSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FitnessSystem.Controllers;
 
 /// <summary>
 /// Контроллер для работы с типами тренировок
 /// </summary>
+[Authorize(Roles = Roles.Admin)]
 public class TrainingTypesController : Controller
 {
     private readonly ITrainingTypeService _trainingTypeService;

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FitnessSystem</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="bg-light">
+    <header class="border-bottom bg-white">
+        <nav class="navbar navbar-expand navbar-light">
+            <div class="container">
+                <a class="navbar-brand" asp-area="app" asp-controller="Home" asp-action="Index">FitnessSystem</a>
+                <div class="ms-auto d-flex gap-2 align-items-center">
+                    <partial name="_CurrentAccountInfo" />
+
+                    <a class="btn btn-outline-secondary btn-sm" asp-area="app" asp-controller="Profile" asp-action="Index">Профиль</a>
+                    <form action="/account/logout" method="post" class="d-inline">@Html.AntiForgeryToken()
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Выйти</button>
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-3">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
+

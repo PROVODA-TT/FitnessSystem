@@ -1,5 +1,7 @@
 namespace FitnessSystem.Infrastructure.Entities;
 
+using FitnessSystem.Infrastructure.Identity;
+
 /// <summary>
 /// Сущность тренера
 /// </summary>
@@ -18,6 +20,6 @@ public class Trainer
     public string Specialization { get; set; } = string.Empty;
     
     // Навигационные свойства
-    public User User { get; set; } = null!;
+    public ApplicationUser User { get; set; } = null!;
     public ICollection<TrainingSession> TrainingSessions { get; set; } = new List<TrainingSession>();
 }

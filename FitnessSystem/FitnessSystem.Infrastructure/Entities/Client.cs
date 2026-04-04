@@ -1,5 +1,7 @@
 namespace FitnessSystem.Infrastructure.Entities;
 
+using FitnessSystem.Infrastructure.Identity;
+
 /// <summary>
 /// Сущность клиента
 /// </summary>
@@ -18,6 +20,7 @@ public class Client
     public string Phone { get; set; } = string.Empty;
     
     // Навигационные свойства
-    public User User { get; set; } = null!;
+    public ApplicationUser User { get; set; } = null!;
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
+    public ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 }
